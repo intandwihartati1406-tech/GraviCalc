@@ -38,10 +38,7 @@ pilihan_analit = st.selectbox(
     "Pilih analit yang akan dianalisis:",
     options=list(DATABASE_ANALIT.keys()),
     format_func=lambda x: (
-        DATABASE_ANALIT[x]["nama"]
-        + " ("
-        + x
-        + ")"
+        DATABASE_ANALIT[x]["nama"] + " (" + x + ")"
     )
 )
 
@@ -54,7 +51,7 @@ st.info(
 
 
 # =====================================
-# 3. PENGATURAN ULANGAN
+# 3. PENGATURAN PENGUKURAN
 # =====================================
 
 st.header("2. Pengaturan Pengukuran")
@@ -90,9 +87,9 @@ st.caption(
     "dikurangi massa wadah kosong."
 )
 
-hasil_input = []
-
 with st.form("form_gravimetri"):
+
+    hasil_input = []
 
     for i in range(jumlah_ulangan):
 
@@ -103,7 +100,7 @@ with st.form("form_gravimetri"):
         with kolom1:
             massa_sampel = st.number_input(
                 f"Massa sampel (g) - Ulangan {i + 1}",
-                min_value=0.000001,
+                min_value=0.0,
                 value=0.5000,
                 step=0.0001,
                 format="%.4f",
@@ -155,15 +152,9 @@ if tombol_hitung:
                 "Ulangan": i + 1,
                 "Massa Sampel (g)": massa_sampel,
                 "Massa Endapan (g)": massa_endapan,
-                "Faktor Gravimetri": hasil[
-                    "faktor_gravimetri"
-                ],
-                "Massa Analit (g)": hasil[
-                    "massa_analit"
-                ],
-                "Kadar Analit (%)": hasil[
-                    "kadar"
-                ]
+                "Faktor Gravimetri": hasil["faktor_gravimetri"],
+                "Massa Analit (g)": hasil["massa_analit"],
+                "Kadar Analit (%)": hasil["kadar"]
             })
 
         df = pd.DataFrame(data_hasil)
@@ -172,9 +163,7 @@ if tombol_hitung:
             "Kadar Analit (%)"
         ].tolist()
 
-        statistik = hitung_statistik(
-            daftar_kadar
-        )
+        statistik = hitung_statistik(daftar_kadar)
 
         rata_rata = statistik["rata_rata"]
         sd = statistik["standar_deviasi"]
@@ -194,7 +183,7 @@ if tombol_hitung:
         )
 
         # =====================================
-        # 6. MENAMPILKAN HASIL
+        # 6. HASIL PERHITUNGAN
         # =====================================
 
         st.divider()
@@ -207,6 +196,10 @@ if tombol_hitung:
             use_container_width=True,
             hide_index=True
         )
+
+        # =====================================
+        # 7. RINGKASAN STATISTIK
+        # =====================================
 
         st.subheader("Ringkasan Statistik")
 
@@ -228,7 +221,7 @@ if tombol_hitung:
         )
 
         # =====================================
-        # 7. GRAFIK PERBANDINGAN
+        # 8. GRAFIK PERBANDINGAN
         # =====================================
 
         st.subheader(
@@ -253,7 +246,7 @@ if tombol_hitung:
         )
 
         # =====================================
-        # 8. INTERPRETASI OTOMATIS
+        # 9. INTERPRETASI OTOMATIS
         # =====================================
 
         st.subheader("Interpretasi Hasil")
@@ -261,17 +254,19 @@ if tombol_hitung:
         st.text(interpretasi)
 
         # =====================================
-        # 9. DOWNLOAD CSV
+        # 10. DOWNLOAD DATA CSV
         # =====================================
 
         st.subheader("Unduh Data Hasil")
 
-        df["Rata-rata Kadar (%)"] = rata_rata
-        df["Standar Deviasi (%)"] = sd
-        df["Kadar Teoritis (%)"] = kadar_teoritis
-        df["Persen Error (%)"] = error
+        df_csv = df.copy()
 
-        file_csv = df.to_csv(
+        df_csv["Rata-rata Kadar (%)"] = rata_rata
+        df_csv["Standar Deviasi (%)"] = sd
+        df_csv["Kadar Teoritis (%)"] = kadar_teoritis
+        df_csv["Persen Error (%)"] = error
+
+        file_csv = df_csv.to_csv(
             index=False
         ).encode("utf-8-sig")
 
@@ -292,7 +287,7 @@ if tombol_hitung:
 
 
 # =====================================
-# 10. CATATAN APLIKASI
+# 11. CATATAN APLIKASI
 # =====================================
 
 st.divider()
